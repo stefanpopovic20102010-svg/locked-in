@@ -1,317 +1,600 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Locked In League</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 24px auto; padding: 0 16px; background: #0f1115; color: #f3f4f6; }
-    .card { background: #181b22; border: 1px solid #2a2f3a; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    label { display: block; font-size: 13px; color: #9ca3af; margin-top: 10px; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #374151; background: #111318; color: #fff; box-sizing: border-box; }
-    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
-    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #242933; }
-    .row input[type="checkbox"] { width: auto; margin: 0; }
-    .muted { color: #9ca3af; font-size: 13px; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #1f2937; font-size: 12px; color: #93c5fd; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Locked In League</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#11201d;--mute:#5d6f6a;--blue:#0f6b5c;--gold:#e9b949;--line:#dde5e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1514;--card:#17211f;--ink:#ecf3f1;--mute:#98ada7;--blue:#4cc3a8;--line:#273532}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Manrope,system-ui,sans-serif;min-height:100vh}
+main{max-width:36rem;margin:auto;padding:1rem 1rem 6rem}
+h1{font-size:clamp(1.9rem,7vw,2.4rem);line-height:1.1;margin:1.2rem 0 .4rem;font-weight:800;letter-spacing:-.035em;text-align:center}
+h2{font-size:1.15rem;letter-spacing:-.015em;margin:1.6rem 0 .6rem}
+p.n,small{font-size:.85rem;color:var(--mute)}
+.clock{background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:.75rem 1rem;font-weight:700;font-size:.9rem;text-align:center;margin:.7rem 0}
+.row{display:flex;gap:.6rem;align-items:center;background:var(--card);padding:.8rem .9rem;border-radius:14px;margin-bottom:.55rem;border:1px solid var(--line)}
+.row span{flex:1;overflow-wrap:anywhere}
+.row strong{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.done{background:color-mix(in srgb,var(--blue) 10%,var(--card));border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
+.done span{text-decoration:line-through;color:var(--mute)}
+input,button,select{font:inherit;border-radius:10px;border:1px solid color-mix(in srgb,var(--mute) 45%,transparent);padding:.58rem .8rem;background:var(--card);color:var(--ink)}
+input[type=text],input[type=number]{flex:1;min-width:0}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--blue)}
+button{background:var(--blue);border-color:var(--blue);color:var(--card);cursor:pointer;font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:var(--card);color:var(--blue);border-color:var(--blue)}
+.x{background:none;border:0;color:var(--mute);padding:.2rem .4rem}
+form{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.7rem;align-items:center}
+#intro,.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.1rem;margin-top:1rem}
+.card{display:block}
+.card small{display:inline-block;margin:.35rem .5rem 0 0}
+#profile{flex-direction:column;align-items:stretch}
+label{display:grid;gap:.3rem;font-size:.88rem}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:.55rem}
+#count{background:linear-gradient(140deg,#0f6b5c,#0a3f37);color:#fff;border-radius:20px;padding:1.1rem;text-align:center}
+#count b{display:block;font-size:3.2rem;line-height:1}
+#fire{position:fixed;top:calc(env(safe-area-inset-top,0px) + .6rem);left:.8rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-weight:800;font-size:.85rem;z-index:5}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;text-align:center;margin:.6rem 0}
+.cal i{font-style:normal;border-radius:10px;padding:.5rem 0;background:var(--card);border:1px solid var(--line)}
+.cal i.on{background:var(--blue);color:var(--card);font-weight:800}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:.35rem;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:.6rem .6rem calc(.6rem + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:10rem;background:none;border:0;color:var(--mute);padding:.55rem .2rem;font-size:.84rem}
+nav button[aria-current=true]{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.pill{padding:.25rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);font-size:.8rem;font-weight:700}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>Locked In League</h1>
-    <p class="muted">Pick your daily tasks. They reset every day at midnight and your points keep adding up for six months. Your friends can see your points and tasks.</p>
-    <div id="syncStatus" class="badge">Connecting to Firebase...</div>
-  </div>
+<div id="fire" hidden></div>
+<main>
+  <h1>Locked In League</h1>
+  <p class="n" style="text-align:center">Pick your daily tasks. They reset every day at midnight and your points keep adding up for six months.</p>
+  <p id="msg" class="n" role="status" style="text-align:center"></p>
 
-  <div class="card" id="onboarding">
-    <h2>Before you lock in</h2>
-    <p class="muted">You fill in your details once. They're saved privately, and your friends can't see them.</p>
+  <section id="intro" hidden>
+    <h2 style="margin-top:0">Before you lock in</h2>
+    <p class="n">Your profile stays local; group code, tasks, votes, and points sync via Firebase.</p>
+    <form id="profile">
+      <input id="iname" type="text" maxlength="24" placeholder="Your name (friends see this)" required>
+      <fieldset id="about">
+        <label>Physique goal
+          <select id="goal" required>
+            <option value="">Choose one</option>
+            <option>Build muscle</option>
+            <option>Get leaner</option>
+            <option>Improve fitness</option>
+            <option>Stay as I am</option>
+          </select>
+        </label>
+        <label>Weight (kg)<input id="weight" type="number" min="25" max="350" step="0.1" required></label>
+        <label>Height (cm)<input id="height" type="number" min="100" max="250" required></label>
+        <label>How active are you?
+          <select id="active" required>
+            <option value="">Choose one</option>
+            <option>Mostly sitting</option>
+            <option>Active 1–2 days a week</option>
+            <option>Active 3–4 days a week</option>
+            <option>Active 5+ days a week</option>
+          </select>
+        </label>
+      </fieldset>
+      <label>New group name<input id="gname" type="text" maxlength="30" placeholder="e.g. Belgrade Lock-In"></label>
+      <button type="submit" name="mode" value="make">Make a group</button>
+      <label>Or enter a friend’s code<input id="gcode" type="text" maxlength="6" placeholder="e.g. ZIHVMJ"></label>
+      <button type="submit" name="mode" value="join" class="sec">Join a group</button>
+      <p id="gmsg" class="n" role="status"></p>
+      <button type="button" id="cancel" class="sec" hidden>Cancel</button>
+    </form>
+  </section>
 
-    <label>Your name (friends see this)</label>
-    <input id="name" placeholder="e.g. Stefan" />
-
-    <label>Physique goal (Choose one)</label>
-    <select id="goal">
-      <option value="">Choose one</option>
-      <option>Cut</option>
-      <option>Recomp</option>
-      <option>Lean bulk</option>
-      <option>Maintain</option>
-    </select>
-
-    <div class="grid2">
-      <div>
-        <label>Weight (kg)</label>
-        <input id="weight" type="number" step="0.1" />
-      </div>
-      <div>
-        <label>Height (cm)</label>
-        <input id="height" type="number" />
-      </div>
-    </div>
-
-    <label>How active are you? (Choose one)</label>
-    <select id="activity">
-      <option value="">Choose one</option>
-      <option>Lightly active</option>
-      <option>Moderately active</option>
-      <option>Very active</option>
-      <option>Athlete</option>
-    </select>
-
-    <div class="grid2">
-      <div>
-        <label>New group name</label>
-        <input id="newGroupName" placeholder="Make a group" />
-      </div>
-      <div>
-        <label>Or enter a friend's code</label>
-        <input id="joinCode" placeholder="Join a group" />
-      </div>
-    </div>
-
-    <button id="saveProfile">Lock In</button>
-  </div>
-
-  <div class="card" id="league" style="display:none;">
+  <div id="app" hidden>
     <div class="row">
-      <div>
-        <h2 id="groupTitle" style="margin:0;"></h2>
-        <div class="muted" id="seasonInfo"></div>
-      </div>
-      <strong id="totalPoints">0 pts</strong>
+      <select id="gsel" aria-label="Your groups"></select>
+      <span class="pill" id="codeshow"></span>
+      <button type="button" id="addg" class="sec">+ Group</button>
     </div>
+    <div id="clock" class="clock"></div>
+    <p><button type="button" id="start" hidden>Start the 6-month season</button></p>
 
-    <h3>Daily Tasks</h3>
-    <div id="tasks"></div>
+    <section id="mine" hidden>
+      <h2>My tasks</h2>
+      <p id="count"></p>
+      <div id="mymatch"></div>
+      <div id="extras"></div>
+      <form id="add">
+        <input id="title" type="text" maxlength="100" placeholder="Gym, study 1 hour…" required>
+        <select id="pts" aria-label="Points">
+          <option value="1">1 pt</option><option value="2">2 pts</option><option value="3">3 pts</option>
+          <option value="5">5 pts</option><option value="7" selected>7 pts</option><option value="10">10 pts</option>
+          <option value="12">12 pts</option><option value="15">15 pts</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:.35rem;margin:0"><input id="isw" type="checkbox" checked> Workout</label>
+        <button id="addbtn" type="submit">Add task</button>
+      </form>
+      <p class="n" id="rated">Up to 10 tasks. Max 2 rest days/week. Sick: 3+ days = weekly avg -100; 1–2 days = avg for those days -40.</p>
+      <div id="tasks"></div>
+      <p><button type="button" id="reset" class="x">Start over</button></p>
+    </section>
 
-    <div class="row" style="margin-top:12px;">
-      <input id="newTaskTitle" placeholder="Add a daily task" style="margin:0;" />
-      <input id="newTaskPts" type="number" value="10" style="width:90px; margin:0;" />
-      <button id="addTask" style="width:auto; margin:0;">Add</button>
-    </div>
+    <section id="board" hidden>
+      <div id="recap"></div>
+      <h2>This week’s matchups</h2>
+      <p class="n">Monday to Sunday. Shared pot starts at 300 pts (+50 if full). Vote on other matchups by the end of Tuesday: a correct pick adds 10 pts.</p>
+      <div id="matches"></div>
+      <h2 id="head">Leaderboard</h2>
+      <p class="n">Wins, losses and ties, then season points.</p>
+      <div id="players"></div>
+    </section>
 
-    <h3>Friends (Points & Tasks)</h3>
-    <div id="friends"></div>
+    <section id="gym" hidden></section>
+    <section id="friends" hidden><div id="friendlist"></div></section>
+
+    <nav>
+      <button data-tab="mine">My day</button>
+      <button data-tab="board">Leaderboard</button>
+      <button data-tab="gym">Workouts</button>
+      <button data-tab="friends">Friends</button>
+    </nav>
   </div>
+</main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+<script>
+const DB_URL = "https://locked-in-876b6-default-rtdb.firebaseio.com";
+const LOCAL_KEY = "locked_in_league_gh_v3";
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const dayOf = ms => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const addDays = (k, n) => { const d = new Date(k + "T12:00"); d.setDate(d.getDate() + n); return dayOf(d.getTime()); };
+const mondayOf = ms => { const k = dayOf(ms); return addDays(k, -((new Date(k + "T12:00").getDay() + 6) % 7)); };
+const endOf = start => { const d = new Date(start), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 6); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return d.getTime(); };
+const bonus = n => n === 3 ? 3 : (n > 0 && n % 5 === 0) ? 5 : 0;
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyADTK83POn7hOq5uZhd4kUKjvfXIxi-iG4",
-      authDomain: "locked-in-876b6.firebaseapp.com",
-      databaseURL: "https://locked-in-876b6-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "locked-in-876b6",
-      storageBucket: "locked-in-876b6.firebasestorage.app",
-      messagingSenderId: "223613318637",
-      appId: "1:223613318637:web:edd6cb4470e5344f5563e4"
-    };
+let state = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null") || {
+  me: "u_" + Math.random().toString(36).slice(2, 8),
+  profile: null,
+  gid: null,
+  tab: "mine",
+  friend: null,
+  monthBack: 0,
+  groups: {},
+  players: {}
+};
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+function saveLocal() { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
 
-    const KEY = "locked_in_league_v2";
-    const todayKey = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    };
+async function dbGet(path) {
+  try {
+    const r = await fetch(`${DB_URL}/${path}.json`);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
 
-    const defaultState = () => ({
-      userId: "u_" + Math.random().toString(36).substring(2, 10),
-      profile: { name: "", goal: "", weight: "", height: "", activity: "" },
-      groupCode: "",
-      groupName: "",
-      seasonStart: todayKey(),
-      lastResetDate: todayKey(),
-      totalPoints: 0,
-      tasks: [
-        { id: "t1", title: "Training session", pts: 20, done: false },
-        { id: "t2", title: "Protein & calorie target", pts: 15, done: false },
-        { id: "t3", title: "Skincare & hydration", pts: 10, done: false }
-      ],
-      remoteMembers: {}
+async function dbPut(path, data) {
+  saveLocal();
+  try {
+    const r = await fetch(`${DB_URL}/${path}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
     });
+    $("msg").textContent = r.ok ? "Live sync ON" : "Saved locally (check Firebase rules)";
+  } catch {
+    $("msg").textContent = "Saved locally (offline)";
+  }
+}
 
-    let state = { ...defaultState(), ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) };
-    let unsubscribeGroup = null;
+async function refreshCloud() {
+  const [g, p] = await Promise.all([dbGet("groups"), dbGet("players")]);
+  if (g && typeof g === "object") state.groups = { ...state.groups, ...g };
+  if (p && typeof p === "object") state.players = { ...state.players, ...p };
+  saveLocal();
+  render();
+}
 
-    function saveLocal() {
-      localStorage.setItem(KEY, JSON.stringify({
-        userId: state.userId,
-        profile: state.profile,
-        groupCode: state.groupCode,
-        groupName: state.groupName,
-        seasonStart: state.seasonStart,
-        lastResetDate: state.lastResetDate,
-        totalPoints: state.totalPoints,
-        tasks: state.tasks
-      }));
+function currentGroup() { return state.gid ? state.groups[state.gid] : null; }
+function groupPlayers() {
+  const gid = state.gid;
+  return Object.entries(state.players || {})
+    .filter(([, p]) => p && p.groups && p.groups[gid] !== undefined)
+    .map(([id, p]) => ({ id, ...p, joined: p.groups[gid] }));
+}
+function myPlayer() { return state.players[state.me] || null; }
+function nameOf(id) { return state.players[id]?.name || "Someone"; }
+function ownerId() {
+  const g = currentGroup();
+  if (g?.owner) return g.owner;
+  const list = groupPlayers().sort((a, b) => a.joined - b.joined);
+  return list[0]?.id;
+}
+function over() { const g = currentGroup(); return g?.start ? Date.now() >= endOf(g.start) : false; }
+function chaosFrom() { const g = currentGroup(); const d = new Date(endOf(g.start)); d.setMonth(d.getMonth() - 1); return dayOf(d.getTime()); }
+function sickOk(pid, k) { const g = currentGroup(); return !!(g?.ok?.[pid + "_" + k] && state.players[pid]?.sick?.[k]); }
+function restUsedInWeek(p, mon) {
+  const rest = p?.rest || {};
+  const sun = addDays(mon, 6);
+  return Object.keys(rest).filter(k => rest[k] && k >= mon && k <= sun).length;
+}
+function freezeSet(p) {
+  const s = new Set();
+  Object.keys(p?.rest || {}).forEach(k => { if (p.rest[k]) s.add(k); });
+  Object.keys(p?.sick || {}).forEach(k => { if (sickOk(p.id, k)) s.add(k); });
+  return s;
+}
+
+function dailyMap(p) {
+  const g = currentGroup(), map = {};
+  if (!g?.start) return map;
+  const from = dayOf(g.start), to = dayOf(endOf(g.start)), off = freezeSet(p);
+  const lastEnd = mondayOf(Date.now()), lastStart = addDays(lastEnd, -7);
+  let best = 0;
+  (p.tasks || []).forEach(t => {
+    if (t.gone) return;
+    let run = 0, prev = "";
+    [...new Set(t.days || [])].filter(d => d >= from && d <= to).sort().forEach(d => {
+      let link = !!prev;
+      for (let k = prev ? addDays(prev, 1) : ""; link && k < d; k = addDays(k, 1)) link = off.has(k);
+      run = link ? run + 1 : 1;
+      prev = d;
+      if (d >= lastStart && d < lastEnd) best = Math.max(best, run);
+      const mult = d >= chaosFrom() ? 2 : 1;
+      map[d] = (map[d] || 0) + ((t.pts || 1) + bonus(run)) * mult;
+    });
+  });
+  map.best = best;
+  return map;
+}
+
+function computeLeague() {
+  const g = currentGroup(), list = groupPlayers();
+  const totals = {}, rec = {}, days = {}, hist = {};
+  list.forEach(p => { totals[p.id] = 0; rec[p.id] = [0, 0, 0]; hist[p.id] = []; days[p.id] = dailyMap(p); });
+  if (!g?.start) return { totals, rec, days, now: [], recap: null };
+  const current = mondayOf(Date.now()), stop = mondayOf(Math.min(Date.now(), endOf(g.start) - 1));
+  let now = [], recap = null;
+  for (let m = mondayOf(g.start), i = 0; m <= stop; m = addDays(m, 7), i++) {
+    const weekDays = [...Array(7).keys()].map(d => addDays(m, d));
+    const cut = Math.max(Date.parse(m + "T00:00"), g.start + 1);
+    const ids = list.filter(p => (p.joined || 0) < cut).map(p => p.id).sort();
+    const out = list.map(p => p.id).filter(id => !ids.includes(id));
+    if (ids.length % 2) ids.push(null);
+    const pairs = [];
+    if (ids.length > 1) {
+      const rest = ids.slice(1), r = i % rest.length, ring = [ids[0], ...rest.slice(r), ...rest.slice(0, r)];
+      for (let k = 0; k < ring.length / 2; k++) pairs.push([ring[k], ring[ring.length - 1 - k]]);
     }
+    const byeAt = pairs.findIndex(p => p.includes(null));
+    if (byeAt >= 0 && pairs.length > 1) { const lone = pairs.splice(byeAt, 1)[0].find(Boolean); pairs[pairs.length - 1].push(lone); }
+    out.forEach(id => pairs.push([id, null]));
 
-    function checkMidnightReset() {
-      const now = todayKey();
-      if (state.lastResetDate !== now) {
-        state.tasks.forEach(t => t.done = false);
-        state.lastResetDate = now;
-        saveLocal();
+    const rawWeekly = {};
+    list.forEach(p => { rawWeekly[p.id] = weekDays.reduce((s, k) => s + (days[p.id]?.[k] || 0), 0); });
+
+    const playerWeekScore = (id, nDays) => {
+      const ds = weekDays.slice(0, nDays);
+      const own = ds.reduce((s, k) => s + (days[id]?.[k] || 0), 0);
+      const sickDays = ds.filter(k => sickOk(id, k));
+      if (!sickDays.length) return own;
+
+      const healthyPeers = list.filter(p => p.id !== id && !weekDays.some(k => sickOk(p.id, k)));
+      const peerAvgFor = ks => healthyPeers.length
+        ? Math.round(healthyPeers.reduce((s, p) => s + ks.reduce((acc, k) => acc + (days[p.id]?.[k] || 0), 0), 0) / healthyPeers.length)
+        : 0;
+
+      if (sickDays.length >= 3) {
+        const weeklyAvg = peerAvgFor(weekDays);
+        return Math.max(0, weeklyAvg - 100);
       }
-    }
+      const healthyOwn = ds.filter(k => !sickDays.includes(k)).reduce((s, k) => s + (days[id]?.[k] || 0), 0);
+      const shortSickComp = Math.max(0, peerAvgFor(sickDays) - 40);
+      return Math.max(0, healthyOwn + shortSickComp);
+    };
 
-    async function syncToFirebase() {
-      if (!state.groupCode || !state.profile.name) return;
-      const statusEl = document.getElementById("syncStatus");
-      try {
-        await set(ref(db, `groups/${state.groupCode}/meta`), {
-          groupName: state.groupName || "Locked In Group",
-          seasonStart: state.seasonStart
-        });
-        await set(ref(db, `groups/${state.groupCode}/members/${state.userId}`), {
-          name: state.profile.name,
-          totalPoints: state.totalPoints,
-          doneToday: state.tasks.filter(t => t.done).map(t => t.title),
-          updatedAt: Date.now()
-        });
-        statusEl.textContent = "Live sync ON";
-      } catch (err) {
-        statusEl.textContent = "Sync error — check Rules";
-        console.error(err);
-      }
-    }
+    const matches = pairs.map(pair => {
+      const side = pair.filter(Boolean);
+      const sat = side.map(id => playerWeekScore(id, 6)), top = sat.reduce((a, b) => a + b, 0);
+      let limit = m >= chaosFrom() ? 600 : 300;
+      while (top >= limit) limit += 50;
+      const full = side.map(id => playerWeekScore(id, 7));
+      const extra = full.map((v, k) => Math.max(0, v - sat[k]));
+      const asked = extra.reduce((a, b) => a + b, 0), room = limit - top;
+      const scores = asked > room ? sat.map((v, k) => v + Math.floor(extra[k] * room / asked)) : full;
 
-    function subscribeToGroup() {
-      if (unsubscribeGroup) unsubscribeGroup();
-      if (!state.groupCode) return;
+      side.forEach((id, k) => { totals[id] = (totals[id] || 0) + scores[k]; });
 
-      const groupRef = ref(db, `groups/${state.groupCode}`);
-      unsubscribeGroup = onValue(groupRef, (snap) => {
-        const data = snap.val();
-        if (!data) return;
-        if (data.meta?.groupName) state.groupName = data.meta.groupName;
-        if (data.meta?.seasonStart) state.seasonStart = data.meta.seasonStart;
-        state.remoteMembers = data.members || {};
-        saveLocal();
-        render();
-      }, (err) => {
-        document.getElementById("syncStatus").textContent = "Read error — check Rules";
-        console.error(err);
-      });
-    }
-
-    function render() {
-      checkMidnightReset();
-      if (state.profile.name && state.groupCode) {
-        document.getElementById("onboarding").style.display = "none";
-        document.getElementById("league").style.display = "block";
-      }
-      document.getElementById("groupTitle").textContent = `${state.groupName || "League"} (${state.groupCode || "—"})`;
-      document.getElementById("seasonInfo").textContent = `Started ${state.seasonStart} • Day: ${state.lastResetDate}`;
-      document.getElementById("totalPoints").textContent = `${state.totalPoints} pts`;
-
-      const tasksEl = document.getElementById("tasks");
-      tasksEl.innerHTML = "";
-      state.tasks.forEach(t => {
-        const div = document.createElement("div");
-        div.className = "row";
-        div.innerHTML = `
-          <label style="display:flex; gap:10px; align-items:center; margin:0; color:#fff; cursor:pointer;">
-            <input type="checkbox" ${t.done ? "checked" : ""} />
-            <span>${t.title}</span>
-          </label>
-          <span class="muted">+${t.pts} pts</span>
-        `;
-        div.querySelector("input").addEventListener("change", async (e) => {
-          if (e.target.checked && !t.done) {
-            t.done = true;
-            state.totalPoints += Number(t.pts) || 0;
-          } else if (!e.target.checked && t.done) {
-            t.done = false;
-            state.totalPoints = Math.max(0, state.totalPoints - (Number(t.pts) || 0));
+      const key = state.gid + "|" + m + "|" + side.join("|");
+      const closes = Date.parse(addDays(m, 2) + "T00:00");
+      const done = m < current || over();
+      let chance = null;
+      const right = [];
+      if (side.length > 1) {
+        const avg = side.map(id => hist[id].length ? hist[id].reduce((x, y) => x + y, 0) / hist[id].length : null);
+        const base = avg.find(v => v !== null) ?? 0;
+        const w = avg.map(v => (v ?? base) + 20);
+        const tw = w.reduce((x, y) => x + y, 0);
+        chance = w.map(v => Math.min(0.9, Math.max(0.1, v / tw)));
+        if (done) {
+          const best = Math.max(...scores), tops = side.filter((id, k) => scores[k] === best);
+          const win = tops.length === 1 ? tops[0] : null;
+          side.forEach(id => rec[id][tops.includes(id) ? (win ? 0 : 2) : 1]++);
+          if (win) {
+            list.forEach(v => {
+              const vote = v.votes?.[key];
+              if (!side.includes(v.id) && vote?.pick === win && vote.at < closes) {
+                totals[v.id] = (totals[v.id] || 0) + 10;
+                right.push(v.id);
+              }
+            });
           }
-          saveLocal();
-          render();
-          await syncToFirebase();
-        });
-        tasksEl.appendChild(div);
-      });
-
-      const friendsEl = document.getElementById("friends");
-      friendsEl.innerHTML = "";
-      const members = Object.entries(state.remoteMembers || {}).map(([id, m]) => ({
-        name: id === state.userId ? `${m.name || state.profile.name} (You)` : (m.name || "Player"),
-        points: Number(m.totalPoints) || 0,
-        tasks: Array.isArray(m.doneToday) ? m.doneToday : []
-      }));
-
-      if (!members.some(m => m.name.endsWith("(You)")) && state.profile.name) {
-        members.push({
-          name: `${state.profile.name} (You)`,
-          points: state.totalPoints,
-          tasks: state.tasks.filter(t => t.done).map(t => t.title)
-        });
+        }
       }
+      if (done) side.forEach((id, k) => hist[id].push(scores[k]));
+      return { side, scores, limit, key, closes, chance, right };
+    });
+    if (m === stop) now = matches;
+    if (m === addDays(current, -7)) recap = { list: matches, m };
+  }
+  return { totals, rec, days, now, recap };
+}
 
-      members.sort((a, b) => b.points - a.points).forEach(f => {
-        const div = document.createElement("div");
-        div.className = "row";
-        div.innerHTML = `
-          <div>
-            <strong>${f.name}</strong>
-            <div class="muted">${f.tasks.length ? f.tasks.join(", ") : "No tasks checked today"}</div>
-          </div>
-          <strong>${f.points} pts</strong>
-        `;
-        friendsEl.appendChild(div);
-      });
-    }
-
-    document.getElementById("saveProfile").addEventListener("click", async () => {
-      const name = document.getElementById("name").value.trim();
-      const newGroupName = document.getElementById("newGroupName").value.trim();
-      const joinCode = document.getElementById("joinCode").value.trim().toUpperCase();
-      if (!name) return alert("Enter your name.");
-
-      state.profile = {
-        name,
-        goal: document.getElementById("goal").value,
-        weight: document.getElementById("weight").value,
-        height: document.getElementById("height").value,
-        activity: document.getElementById("activity").value
-      };
-
-      if (joinCode) {
-        state.groupCode = joinCode;
+function matchCard(m, me) {
+  const c = el("div", null, "card");
+  m.side.forEach((id, k) => {
+    const line = el("div"); line.style.display = "flex"; line.style.justifyContent = "space-between";
+    line.append(el("span", nameOf(id) + (id === state.me ? " (you)" : "")), el("strong", (m.scores[k] || 0) + " pts"));
+    c.append(line);
+  });
+  c.append(el("small", "Pot: " + m.scores.reduce((a, b) => a + b, 0) + " of " + m.limit + " pts"));
+  if (m.side.length < 2) {
+    c.append(el("small", "No opponent this week"));
+  } else {
+    c.append(el("small", "Odds: " + m.side.map((id, k) => nameOf(id) + " " + (1 / m.chance[k]).toFixed(2) + " (" + Math.round(m.chance[k] * 100) + "%)").join(", ")));
+    if (!m.side.includes(state.me)) {
+      const picked = me.votes?.[m.key]?.pick;
+      if (Date.now() < m.closes && !over()) {
+        const voteBar = el("div");
+        m.side.forEach(id => {
+          const b = el("button", (picked === id ? "✓ " : "") + nameOf(id) + " wins", picked === id ? "" : "sec");
+          b.style.margin = ".5rem .45rem 0 0";
+          b.onclick = () => {
+            me.votes = { ...(me.votes || {}), [m.key]: { pick: id, at: Date.now() } };
+            dbPut("players/" + state.me, me);
+            render();
+          };
+          voteBar.append(b);
+        });
+        c.append(voteBar);
       } else {
-        state.groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-        state.groupName = newGroupName || "Locked In Group";
+        c.append(el("small", picked ? "You picked " + nameOf(picked) : "Voting closed"));
       }
-
-      saveLocal();
-      render();
-      subscribeToGroup();
-      await syncToFirebase();
-    });
-
-    document.getElementById("addTask").addEventListener("click", async () => {
-      const title = document.getElementById("newTaskTitle").value.trim();
-      const pts = Number(document.getElementById("newTaskPts").value) || 10;
-      if (!title) return;
-      state.tasks.push({ id: "t_" + Date.now(), title, pts, done: false });
-      document.getElementById("newTaskTitle").value = "";
-      saveLocal();
-      render();
-      await syncToFirebase();
-    });
-
-    render();
-    if (state.groupCode) {
-      subscribeToGroup();
-      syncToFirebase();
-    } else {
-      document.getElementById("syncStatus").textContent = "Ready to lock in";
     }
-  </script>
+  }
+  return c;
+}
+
+function render() {
+  const me = myPlayer(), g = currentGroup();
+  const needSetup = !state.profile || !state.gid || !me || !g;
+  $("intro").hidden = !needSetup;
+  $("app").hidden = needSetup;
+  if (needSetup) return;
+
+  const codes = Object.keys(me.groups || {}).filter(c => state.groups[c]);
+  $("gsel").replaceChildren(...codes.map(c => { const o = el("option", state.groups[c].name); o.value = c; return o; }));
+  $("gsel").value = state.gid;
+  $("codeshow").textContent = "Code: " + state.gid;
+
+  const ended = over();
+  $("clock").textContent = !g.start
+    ? "Season hasn’t started yet. Creator can start it."
+    : ended
+      ? "Season over. Start a new one when ready."
+      : Math.max(0, Math.ceil((endOf(g.start) - Date.now()) / 864e5)) + " days left" + (dayOf(Date.now()) >= chaosFrom() ? " • 🌪️ Chaos month (2x)" : "");
+  $("start").hidden = !(ownerId() === state.me && (!g.start || ended));
+
+  $("mine").hidden = state.tab !== "mine";
+  $("board").hidden = state.tab !== "board";
+  $("gym").hidden = state.tab !== "gym";
+  $("friends").hidden = state.tab !== "friends";
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === state.tab));
+
+  const L = computeLeague();
+  $("fire").hidden = state.tab !== "mine";
+  $("fire").textContent = "🔥 " + (me.streak || 1) + "d";
+  $("count").replaceChildren(el("b", L.totals[state.me] || 0), el("span", " season points"));
+
+  const myMatch = L.now.find(m => m.side.includes(state.me));
+  $("mymatch").replaceChildren(...(myMatch ? [matchCard(myMatch, me)] : []));
+
+  const today = dayOf(Date.now());
+  const mon = mondayOf(Date.now());
+  const tasks = (me.tasks || []).filter(t => !t.gone);
+  $("tasks").replaceChildren(...tasks.map(t => {
+    const done = (t.days || []).includes(today);
+    const row = el("div", null, "row" + (done ? " done" : ""));
+    const box = el("input"); box.type = "checkbox"; box.checked = done; box.disabled = !g.start || ended;
+    box.onchange = () => {
+      const rest = (t.days || []).filter(d => d !== today);
+      t.days = box.checked ? [...rest, today] : rest;
+      dbPut("players/" + state.me, me);
+      render();
+    };
+    const del = el("button", "✕", "x");
+    del.onclick = () => { t.gone = true; dbPut("players/" + state.me, me); render(); };
+    row.append(box, el("span", t.title + (t.workout ? " 🏋️" : "")), el("strong", "+" + (t.pts || 1)), del);
+    return row;
+  }));
+
+  const restMap = me.rest || {};
+  const restUsed = restUsedInWeek(me, mon);
+  const restLeft = Math.max(0, 2 - restUsed);
+  const rBtn = el("button", restMap[today] ? "✓ Resting today (undo)" : `Rest today (${restLeft}/2 left)`, "sec");
+  rBtn.disabled = !restMap[today] && restUsed >= 2;
+  rBtn.onclick = () => {
+    const nextVal = !restMap[today];
+    if (nextVal && restUsedInWeek(me, mon) >= 2) return;
+    me.rest = { ...restMap, [today]: nextVal };
+    dbPut("players/" + state.me, me);
+    render();
+  };
+
+  const sBtn = el("button", me.sick?.[today] ? "Sick requested" : "I was sick today", "sec");
+  sBtn.disabled = !!me.sick?.[today];
+  sBtn.onclick = () => { me.sick = { ...(me.sick || {}), [today]: true }; dbPut("players/" + state.me, me); render(); };
+
+  const extras = [rBtn, sBtn];
+  if (new Date().getDay() === 1 && L.recap) {
+    const rb = el("button", "See the Monday recap");
+    rb.style.marginLeft = ".4rem";
+    rb.onclick = () => { state.tab = "board"; render(); };
+    extras.push(rb);
+  }
+  if (ownerId() === state.me) {
+    groupPlayers().forEach(p => {
+      Object.keys(p.sick || {}).forEach(k => {
+        if (g.ok?.[p.id + "_" + k] !== undefined) return;
+        const row = el("div", null, "row");
+        row.append(el("span", p.name + " sick on " + k));
+        const ok = el("button", "Approve"); ok.onclick = () => { g.ok = { ...(g.ok || {}), [p.id + "_" + k]: true }; dbPut("groups/" + state.gid, g); render(); };
+        const no = el("button", "Decline", "sec"); no.onclick = () => { g.ok = { ...(g.ok || {}), [p.id + "_" + k]: false }; dbPut("groups/" + state.gid, g); render(); };
+        row.append(ok, no); extras.push(row);
+      });
+    });
+  }
+  $("extras").replaceChildren(...extras);
+
+  const rc = [];
+  if (L.recap) {
+    rc.push(el("h2", "Monday recap: last week"));
+    L.recap.list.filter(m => m.side.length > 1).forEach(m => {
+      const best = Math.max(...m.scores), tops = m.side.filter((id, k) => m.scores[k] === best);
+      const card = el("div", null, "card");
+      card.append(el("strong", m.side.map((id, k) => nameOf(id) + " " + m.scores[k]).join(" vs ")));
+      card.append(el("small", tops.length > 1 ? "Tie" : nameOf(tops[0]) + " won"));
+      card.append(el("small", "Right picks (+10 pts): " + (m.right.map(nameOf).join(", ") || "none")));
+      rc.push(card);
+    });
+    const list = groupPlayers();
+    const top = Math.max(0, ...list.map(p => L.days[p.id]?.best || 0));
+    if (top > 0) rc.push(el("p", "Longest streak: " + list.filter(p => L.days[p.id]?.best === top).map(p => p.name).join(", ") + ", " + top + (top === 1 ? " day" : " days") + ".", "n"));
+    const ill = list.filter(p => [0,1,2,3,4,5,6].some(d => sickOk(p.id, addDays(L.recap.m, d))));
+    if (ill.length) rc.push(el("p", "Out sick: " + ill.map(p => p.name).join(", ") + ".", "n"));
+  }
+  $("recap").replaceChildren(...(rc.length ? rc : [el("p", "Your first Monday recap appears after a full week has ended.", "n")]));
+
+  $("matches").replaceChildren(...(L.now.length ? L.now.map(m => matchCard(m, me)) : [el("p", "Matchups appear once the season starts.", "n")]));
+
+  const sorted = groupPlayers().sort((a, b) => (L.totals[b.id] || 0) - (L.totals[a.id] || 0));
+  $("players").replaceChildren(...sorted.map((p, i) => {
+    const r = el("div", null, "row");
+    r.append(el("span", (i + 1) + ". " + p.name + (p.id === state.me ? " (you)" : "")), el("strong", (L.rec[p.id] || [0,0,0]).join("-") + " · " + (L.totals[p.id] || 0) + " pts"));
+    return r;
+  }));
+
+  renderGym(me);
+  renderFriends(me, today);
+}
+
+function renderGym(me) {
+  const log = {};
+  (me.tasks || []).filter(t => !t.gone && t.workout).forEach(t => (t.days || []).forEach(d => { (log[d] = log[d] || []).push(t.title); }));
+  const now = new Date(), month = new Date(now.getFullYear(), now.getMonth() - state.monthBack, 1, 12);
+  const cal = el("div", null, "cal");
+  ["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(n => cal.append(el("small", n)));
+  for (let n = (month.getDay() + 6) % 7; n > 0; n--) cal.append(el("small", ""));
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= daysInMonth; n++) {
+    const k = dayOf(new Date(month.getFullYear(), month.getMonth(), n, 12).getTime());
+    cal.append(el("i", String(n), log[k] ? "on" : ""));
+  }
+  const bar = el("div", null, "row");
+  const prev = el("button", "‹", "sec"); prev.onclick = () => { state.monthBack++; render(); };
+  const next = el("button", "›", "sec"); next.disabled = state.monthBack === 0; next.onclick = () => { state.monthBack--; render(); };
+  bar.append(prev, el("span", month.toLocaleDateString(undefined, { month: "long", year: "numeric" })), next);
+  $("gym").replaceChildren(el("h2", "Workouts"), bar, cal, el("p", "Total workout days: " + Object.keys(log).length, "n"));
+}
+
+function renderFriends(me, today) {
+  const others = groupPlayers().filter(p => p.id !== state.me);
+  if (!state.friend) {
+    $("friendlist").replaceChildren(el("h2", "Friends"), ...(others.length ? others.map(p => {
+      const b = el("button", null, "row"); b.style.width = "100%";
+      b.append(el("span", p.name), el("strong", "View"));
+      b.onclick = () => { state.friend = p.id; render(); };
+      return b;
+    }) : [el("p", "Share code " + state.gid + " with friends.", "n")]));
+    return;
+  }
+  const f = state.players[state.friend];
+  const back = el("button", "Back to friends", "sec"); back.onclick = () => { state.friend = null; render(); };
+  const cards = (f?.tasks || []).filter(t => !t.gone).map(t => {
+    const c = el("div", null, "card");
+    const key = state.friend + "|" + t.title + "|" + today;
+    const picked = me.reacts?.[key];
+    c.append(el("strong", t.title + " (+" + t.pts + ")"));
+    ["🔥","👏","👀"].forEach(emo => {
+      const b = el("button", (picked === emo ? "✓ " : "") + emo, "sec");
+      b.style.margin = ".5rem .35rem 0 0";
+      b.onclick = () => { me.reacts = { ...(me.reacts || {}), [key]: picked === emo ? null : emo }; dbPut("players/" + state.me, me); render(); };
+      c.append(b);
+    });
+    return c;
+  });
+  $("friendlist").replaceChildren(back, el("h2", f?.name || "Friend"), ...cards);
+}
+
+$("profile").onsubmit = async e => {
+  e.preventDefault();
+  const mode = e.submitter?.value || "make";
+  const name = $("iname").value.trim();
+  let code = $("gcode").value.trim().toUpperCase();
+  const gname = $("gname").value.trim() || "Locked In Squad";
+  if (!name) return;
+  if (mode === "make") {
+    code = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), n => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32]).join("");
+    state.groups[code] = { name: gname, owner: state.me, start: null, ok: {} };
+    await dbPut("groups/" + code, state.groups[code]);
+  } else {
+    const remote = await dbGet("groups/" + code);
+    if (!remote && !state.groups[code]) { $("gmsg").textContent = "Group code not found."; return; }
+    if (remote) state.groups[code] = remote;
+  }
+  state.profile = { goal: $("goal").value, weight: Number($("weight").value), height: Number($("height").value), active: $("active").value };
+  state.gid = code;
+  const existing = state.players[state.me] || { name, tasks: [], groups: {}, streak: 1, reacts: {}, rest: {}, sick: {}, votes: {} };
+  existing.name = name;
+  existing.groups = { ...(existing.groups || {}), [code]: existing.groups?.[code] ?? Date.now() };
+  state.players[state.me] = existing;
+  await dbPut("players/" + state.me, existing);
+  $("cancel").hidden = false;
+  render();
+};
+
+$("add").onsubmit = async e => {
+  e.preventDefault();
+  const title = $("title").value.trim();
+  const me = myPlayer();
+  if (!title || !me) return;
+  const activeCount = (me.tasks || []).filter(t => !t.gone).length;
+  if (activeCount >= 10) { $("rated").textContent = "Max 10 tasks."; return; }
+  me.tasks = [...(me.tasks || []), { id: "t_" + Date.now(), title, pts: Number($("pts").value) || 5, workout: $("isw").checked, days: [] }];
+  $("title").value = "";
+  await dbPut("players/" + state.me, me);
+  render();
+};
+
+$("start").onclick = async () => { const g = currentGroup(); g.start = Date.now(); await dbPut("groups/" + state.gid, g); render(); };
+$("gsel").onchange = () => { state.gid = $("gsel").value; state.friend = null; render(); };
+$("addg").onclick = () => { $("intro").hidden = false; $("app").hidden = true; $("cancel").hidden = false; };
+$("cancel").onclick = () => { $("intro").hidden = true; $("app").hidden = false; };
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.friend = null; render(); });
+$("reset").onclick = async () => { localStorage.removeItem(LOCAL_KEY); location.reload(); };
+
+refreshCloud();
+setInterval(refreshCloud, 15000);
+</script>
 </body>
 </html>
