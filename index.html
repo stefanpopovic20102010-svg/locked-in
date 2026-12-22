@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Locked In League</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 24px auto; padding: 0 16px; background: #0f1115; color: #f3f4f6; }
+    .card { background: #181b22; border: 1px solid #2a2f3a; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: #9ca3af; margin-top: 10px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #374151; background: #111318; color: #fff; box-sizing: border-box; }
+    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #242933; }
+    .row input[type="checkbox"] { width: auto; margin: 0; }
+    .muted { color: #9ca3af; font-size: 13px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #1f2937; font-size: 12px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Locked In League</h1>
+    <p class="muted">Pick your daily tasks. They reset every day at midnight and your points keep adding up for six months. Your friends can see your points and tasks.</p>
+    <div id="syncStatus" class="badge">Connecting to Firebase...</div>
+  </div>
+
+  <div class="card" id="onboarding">
+    <h2>Before you lock in</h2>
+    <p class="muted">You fill in your details once. They're saved privately, and your friends can't see them.</p>
+
+    <label>Your name (friends see this)</label>
+    <input id="name" placeholder="e.g. Stefan" />
+
+    <label>Physique goal (Choose one)</label>
+    <select id="goal">
+      <option value="">Choose one</option>
+      <option>Cut</option>
+      <option>Recomp</option>
+      <option>Lean bulk</option>
+      <option>Maintain</option>
+    </select>
+
+    <div class="grid2">
+      <div>
+        <label>Weight (kg)</label>
+        <input id="weight" type="number" step="0.1" />
+      </div>
+      <div>
+        <label>Height (cm)</label>
+        <input id="height" type="number" />
+      </div>
+    </div>
+
+    <label>How active are you? (Choose one)</label>
+    <select id="activity">
+      <option value="">Choose one</option>
+      <option>Lightly active</option>
+      <option>Moderately active</option>
+      <option>Very active</option>
+      <option>Athlete</option>
+    </select>
+
+    <div class="grid2">
+      <div>
+        <label>New group name</label>
+        <input id="newGroupName" placeholder="Make a group" />
+      </div>
+      <div>
+        <label>Or enter a friend's code</label>
+        <input id="joinCode" placeholder="Join a group" />
+      </div>
+    </div>
+
+    <button id="saveProfile">Lock In</button>
+  </div>
+
+  <div class="card" id="league" style="display:none;">
+    <div class="row">
+      <div>
+        <h2 id="groupTitle" style="margin:0;"></h2>
+        <div class="muted" id="seasonInfo"></div>
+      </div>
+      <strong id="totalPoints">0 pts</strong>
+    </div>
+
+    <h3>Daily Tasks</h3>
+    <div id="tasks"></div>
+
+    <div class="row" style="margin-top:12px;">
+      <input id="newTaskTitle" placeholder="Add a daily task" style="margin:0;" />
+      <input id="newTaskPts" type="number" value="10" style="width:90px; margin:0;" />
+      <button id="addTask" style="width:auto; margin:0;">Add</button>
+    </div>
+
+    <h3>Friends (Points & Tasks)</h3>
+    <div id="friends"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyADTK83POn7hOq5uZhd4kUKjvfXIxi-iG4",
+      authDomain: "locked-in-876b6.firebaseapp.com",
+      databaseURL: "https://locked-in-876b6-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "locked-in-876b6",
+      storageBucket: "locked-in-876b6.firebasestorage.app",
+      messagingSenderId: "223613318637",
+      appId: "1:223613318637:web:edd6cb4470e5344f5563e4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const KEY = "locked_in_league_v2";
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    };
+
+    const defaultState = () => ({
+      userId: "u_" + Math.random().toString(36).substring(2, 10),
+      profile: { name: "", goal: "", weight: "", height: "", activity: "" },
+      groupCode: "",
+      groupName: "",
+      seasonStart: todayKey(),
+      lastResetDate: todayKey(),
+      totalPoints: 0,
+      tasks: [
+        { id: "t1", title: "Training session", pts: 20, done: false },
+        { id: "t2", title: "Protein & calorie target", pts: 15, done: false },
+        { id: "t3", title: "Skincare & hydration", pts: 10, done: false }
+      ],
+      remoteMembers: {}
+    });
+
+    let state = { ...defaultState(), ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) };
+    let unsubscribeGroup = null;
+
+    function saveLocal() {
+      localStorage.setItem(KEY, JSON.stringify({
+        userId: state.userId,
+        profile: state.profile,
+        groupCode: state.groupCode,
+        groupName: state.groupName,
+        seasonStart: state.seasonStart,
+        lastResetDate: state.lastResetDate,
+        totalPoints: state.totalPoints,
+        tasks: state.tasks
+      }));
+    }
+
+    function checkMidnightReset() {
+      const now = todayKey();
+      if (state.lastResetDate !== now) {
+        state.tasks.forEach(t => t.done = false);
+        state.lastResetDate = now;
+        saveLocal();
+      }
+    }
+
+    async function syncToFirebase() {
+      if (!state.groupCode || !state.profile.name) return;
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        await set(ref(db, `groups/${state.groupCode}/meta`), {
+          groupName: state.groupName || "Locked In Group",
+          seasonStart: state.seasonStart
+        });
+        await set(ref(db, `groups/${state.groupCode}/members/${state.userId}`), {
+          name: state.profile.name,
+          totalPoints: state.totalPoints,
+          doneToday: state.tasks.filter(t => t.done).map(t => t.title),
+          updatedAt: Date.now()
+        });
+        statusEl.textContent = "Live sync ON";
+      } catch (err) {
+        statusEl.textContent = "Sync error — check Rules";
+        console.error(err);
+      }
+    }
+
+    function subscribeToGroup() {
+      if (unsubscribeGroup) unsubscribeGroup();
+      if (!state.groupCode) return;
+
+      const groupRef = ref(db, `groups/${state.groupCode}`);
+      unsubscribeGroup = onValue(groupRef, (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        if (data.meta?.groupName) state.groupName = data.meta.groupName;
+        if (data.meta?.seasonStart) state.seasonStart = data.meta.seasonStart;
+        state.remoteMembers = data.members || {};
+        saveLocal();
+        render();
+      }, (err) => {
+        document.getElementById("syncStatus").textContent = "Read error — check Rules";
+        console.error(err);
+      });
+    }
+
+    function render() {
+      checkMidnightReset();
+      if (state.profile.name && state.groupCode) {
+        document.getElementById("onboarding").style.display = "none";
+        document.getElementById("league").style.display = "block";
+      }
+      document.getElementById("groupTitle").textContent = `${state.groupName || "League"} (${state.groupCode || "—"})`;
+      document.getElementById("seasonInfo").textContent = `Started ${state.seasonStart} • Day: ${state.lastResetDate}`;
+      document.getElementById("totalPoints").textContent = `${state.totalPoints} pts`;
+
+      const tasksEl = document.getElementById("tasks");
+      tasksEl.innerHTML = "";
+      state.tasks.forEach(t => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <label style="display:flex; gap:10px; align-items:center; margin:0; color:#fff; cursor:pointer;">
+            <input type="checkbox" ${t.done ? "checked" : ""} />
+            <span>${t.title}</span>
+          </label>
+          <span class="muted">+${t.pts} pts</span>
+        `;
+        div.querySelector("input").addEventListener("change", async (e) => {
+          if (e.target.checked && !t.done) {
+            t.done = true;
+            state.totalPoints += Number(t.pts) || 0;
+          } else if (!e.target.checked && t.done) {
+            t.done = false;
+            state.totalPoints = Math.max(0, state.totalPoints - (Number(t.pts) || 0));
+          }
+          saveLocal();
+          render();
+          await syncToFirebase();
+        });
+        tasksEl.appendChild(div);
+      });
+
+      const friendsEl = document.getElementById("friends");
+      friendsEl.innerHTML = "";
+      const members = Object.entries(state.remoteMembers || {}).map(([id, m]) => ({
+        name: id === state.userId ? `${m.name || state.profile.name} (You)` : (m.name || "Player"),
+        points: Number(m.totalPoints) || 0,
+        tasks: Array.isArray(m.doneToday) ? m.doneToday : []
+      }));
+
+      if (!members.some(m => m.name.endsWith("(You)")) && state.profile.name) {
+        members.push({
+          name: `${state.profile.name} (You)`,
+          points: state.totalPoints,
+          tasks: state.tasks.filter(t => t.done).map(t => t.title)
+        });
+      }
+
+      members.sort((a, b) => b.points - a.points).forEach(f => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <div>
+            <strong>${f.name}</strong>
+            <div class="muted">${f.tasks.length ? f.tasks.join(", ") : "No tasks checked today"}</div>
+          </div>
+          <strong>${f.points} pts</strong>
+        `;
+        friendsEl.appendChild(div);
+      });
+    }
+
+    document.getElementById("saveProfile").addEventListener("click", async () => {
+      const name = document.getElementById("name").value.trim();
+      const newGroupName = document.getElementById("newGroupName").value.trim();
+      const joinCode = document.getElementById("joinCode").value.trim().toUpperCase();
+      if (!name) return alert("Enter your name.");
+
+      state.profile = {
+        name,
+        goal: document.getElementById("goal").value,
+        weight: document.getElementById("weight").value,
+        height: document.getElementById("height").value,
+        activity: document.getElementById("activity").value
+      };
+
+      if (joinCode) {
+        state.groupCode = joinCode;
+      } else {
+        state.groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+        state.groupName = newGroupName || "Locked In Group";
+      }
+
+      saveLocal();
+      render();
+      subscribeToGroup();
+      await syncToFirebase();
+    });
+
+    document.getElementById("addTask").addEventListener("click", async () => {
+      const title = document.getElementById("newTaskTitle").value.trim();
+      const pts = Number(document.getElementById("newTaskPts").value) || 10;
+      if (!title) return;
+      state.tasks.push({ id: "t_" + Date.now(), title, pts, done: false });
+      document.getElementById("newTaskTitle").value = "";
+      saveLocal();
+      render();
+      await syncToFirebase();
+    });
+
+    render();
+    if (state.groupCode) {
+      subscribeToGroup();
+      syncToFirebase();
+    } else {
+      document.getElementById("syncStatus").textContent = "Ready to lock in";
+    }
+  </script>
+</body>
+</html>
